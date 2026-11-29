@@ -531,7 +531,20 @@ installed as a git subtree."
   (stp-git-rev-parse (or path default-directory) "HEAD"))
 
 (defun stp-git-diff (&optional hashes)
-  (rem-run-command (append (stp-git-command) (cl-list* "diff" hashes)) :error t))
+  (rem-run-command (append (stp-git-command)
+                           (list "diff")
+                           (cond
+                            ((<= (length hashes) 1)
+                             hashes)
+                            ((= (length hashes) 2)
+                             ;; For git diff, three dots means to check the
+                             ;; difference between the second hash and the
+                             ;; common ancestor. This is different from in git
+                             ;; log which treats it as the symmetric difference.
+                             (list (apply #'format "%s...%s" hashes)))
+                            ((>= (length hashes) 3)
+                             (error "Hashes should contain at most two items"))))
+                   :error t))
 
 (defvar stp-git-diff-buffer-name "*STP Git Diff*")
 
