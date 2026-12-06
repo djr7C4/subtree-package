@@ -335,8 +335,13 @@ When METHOD is non-nil, only return packages with that method."
 (defun stp-insert-all-completion-candidates ()
   "Insert all completion candidates in a `completing-read-multiple' session."
   (interactive)
-  (delete-minibuffer-contents)
-  (insert (s-join stp-crm-separator-string (all-completions "" minibuffer-completion-table))))
+  (let* ((current (car (last (s-split crm-separator (minibuffer-contents) t))))
+         (candidates (progn
+                       (delete-minibuffer-contents)
+                       (completion-all-completions current minibuffer-completion-table minibuffer-completion-predicate (length current)))))
+    ;; Discard the trailing base-size that is left in the last cdr.
+    (setq candidates (-take (safe-length candidates) candidates))
+    (insert (s-join stp-crm-separator-string candidates))))
 
 (defvar stp-read-name-history nil)
 
