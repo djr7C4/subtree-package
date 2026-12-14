@@ -335,7 +335,7 @@ When METHOD is non-nil, only return packages with that method."
 (defun stp-insert-all-completion-candidates ()
   "Insert all completion candidates in a `completing-read-multiple' session."
   (interactive)
-  (let* ((current (car (last (s-split crm-separator (minibuffer-contents) t))))
+  (let* ((current (or (car (last (s-split crm-separator (minibuffer-contents) t))) ""))
          (candidates (progn
                        (delete-minibuffer-contents)
                        (completion-all-completions current minibuffer-completion-table minibuffer-completion-predicate (length current)))))
