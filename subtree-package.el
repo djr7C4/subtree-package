@@ -449,7 +449,7 @@ If REFRESH is non-nil, refresh the package list afterwards."
             (read-only-mode 1)))
       (stp-msg "All requirements are satisfied"))))
 
-(cl-defun stp-package-group-funcall (fun pkg-names options &key (class nil class-provided-p) (refresh t))
+(cl-defun stp-package-group-funcall (fun pkg-names options &key (refresh t))
   ;; Commits need to be forced because otherwise git subtree operations such
   ;; as merges will fail. Pushing and locking are disabled so that they are
   ;; performed at most one time at the end.
@@ -470,16 +470,7 @@ If REFRESH is non-nil, refresh the package list afterwards."
                                                 :table table
                                                 :multiple t)
                         stp-expand-groups)))
-    (apply #'stp-package-group-funcall
-           (rem-maybe-kwd-args
-            fun
-            pkg-names
-            options
-            :class class-provided-p
-            ;; Quote :refresh to so that `rem-maybe-kwd-args' does not decide if
-            ;; :refresh refresh should be included based on evaluation of
-            ;; refresh.
-            ':refresh refresh))))
+    (stp-package-group-funcall fun pkg-names options :refresh refresh)))
 
 (cl-defun stp-install-or-upgrade-package-group-command (&key (refresh t))
   "Install or upgrade the package groups or packages.
