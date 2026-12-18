@@ -456,6 +456,9 @@ If REFRESH is non-nil, refresh the package list afterwards."
                                                 :table table
                                                 :multiple t)
                         stp-expand-groups)))
+    ;; Commits need to be forced because otherwise git subtree operations such
+    ;; as merges will fail. Pushing and locking are disabled so that they are
+    ;; performed at most one time at the end.
     (funcall fun pkg-names (clone options :do-commit t :do-push nil :do-lock nil))
     (with-slots (do-push do-lock)
         options
