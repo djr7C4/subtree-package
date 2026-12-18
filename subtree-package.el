@@ -12,7 +12,7 @@
 ;;   (emacs "29.1")
 ;;   (f "0.21.0")
 ;;   (queue "0.2")
-;;   (rem "0.11.0")
+;;   (rem "0.13.0")
 ;;   (s "1.13.0")
 ;;   (transient "0.12.0"))
 
@@ -449,25 +449,37 @@ If REFRESH is non-nil, refresh the package list afterwards."
             (read-only-mode 1)))
       (stp-msg "All requirements are satisfied"))))
 
+(cl-defun stp-package-group-funcall (fun pkg-names options &key (class nil class-provided-p) (refresh t))
+  ;; Commits need to be forced because otherwise git subtree operations such
+  ;; as merges will fail. Pushing and locking are disabled so that they are
+  ;; performed at most one time at the end.
+  (funcall fun pkg-names (clone options :do-commit t :do-push nil :do-lock nil))
+  (with-slots (do-push do-lock)
+      options
+    (when (stp-maybe-call do-push)
+      (stp-git-push))
+    (when (stp-maybe-call do-lock)
+      (stp-update-lock-file))
+    (when refresh
+      (stp-list-refresh :quiet t))))
+
 (cl-defun stp-package-group-command (fun table &key (class nil class-provided-p) (refresh t))
   (stp-refresh-info)
-  (let* ((options (apply #'stp-command-options (rem-maybe-kwd-args class class-provided-p)))
+  (let* ((options (apply #'stp-command-options (rem-maybe-kwd-args :class class-provided-p)))
          (pkg-names (-> (stp-read-existing-name "Group or package name: "
                                                 :table table
                                                 :multiple t)
                         stp-expand-groups)))
-    ;; Commits need to be forced because otherwise git subtree operations such
-    ;; as merges will fail. Pushing and locking are disabled so that they are
-    ;; performed at most one time at the end.
-    (funcall fun pkg-names (clone options :do-commit t :do-push nil :do-lock nil))
-    (with-slots (do-push do-lock)
-        options
-      (when (stp-maybe-call do-push)
-        (stp-git-push))
-      (when (stp-maybe-call do-lock)
-        (stp-update-lock-file))
-      (when refresh
-        (stp-list-refresh :quiet t)))))
+    (apply #'stp-package-group-funcall
+           (rem-maybe-kwd-args
+            fun
+            pkg-names
+            options
+            :class class-provided-p
+            ;; Quote :refresh to so that `rem-maybe-kwd-args' does not decide if
+            ;; :refresh refresh should be included based on evaluation of
+            ;; refresh.
+            ':refresh refresh))))
 
 (cl-defun stp-install-or-upgrade-package-group-command (&key (refresh t))
   "Install or upgrade the package groups or packages.
@@ -673,7 +685,7 @@ transient menu."
     (stp-with-memoization
       (stp-refresh-info)
       (stp-repair-all (apply #'stp-command-options
-                             (rem-maybe-kwd-args toggle-p toggle-p-provided-p))))))
+                             (rem-maybe-kwd-args :toggle-p toggle-p-provided-p))))))
 
 (cl-defun stp-repair-all (options &key (refresh t))
   "Repair the stored package information for all packages.
