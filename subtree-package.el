@@ -834,10 +834,13 @@ package and updating the load path."
     (let ((options (stp-command-options :class 'stp-action-operation-options)))
       (stp-post-actions (stp-list-read-name "Package name: ") options))))
 
+(defvar stp-lock-file-watcher-ask t
+  "If non-nil, prompt the user before checking out a locked version.")
+
 (defun stp-lock-file-watcher (event)
   (let ((action (cadr event)))
     (when (memq action '(created changed))
-      (stp-checkout-locked-revision))))
+      (stp-checkout-locked-revision nil stp-lock-file-watcher-ask))))
 
 (defvar stp-allow-naive-byte-compile nil
   "If non-nil, do not naively byte compile packages.

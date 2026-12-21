@@ -7,7 +7,7 @@
 
 (defvar stp-lock-file (expand-file-name "stp-pkg-lock.eld" user-emacs-directory))
 
-(defun stp-checkout-locked-revision (&optional quiet)
+(defun stp-checkout-locked-revision (&optional quiet ask)
   ;; Avoid using `cl-block'.
   (catch 'ret
     (let* ((default-directory stp-source-directory)
@@ -44,6 +44,9 @@
                    (rev (string-trim output)))
               (unless (= exit-code 0)
                 (display-warning '(stp locked) (format "The locked version of %s could not be restored: \"%s\" failed with exit code %d: %s" stp-source-directory cmd exit-code output))
+                (throw 'ret nil))
+              (when (and ask (not (yes-or-no-p (format "Checkout the locked version %s of %s?" rev stp-source-directory))))
+                (message "The user declined to checkout the locked version %s of %s" rev stp-source-directory)
                 (throw 'ret nil))
               (let* ((rev-string (if (string= rev hash)
                                      rev
