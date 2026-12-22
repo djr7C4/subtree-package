@@ -1472,16 +1472,17 @@ By default, redundant errors are ignored when the command run is
         ;; Resetting should be done before pushing or locking if an error occurred.
         (let ((failed-operations (stp-controller-filter-history controller 'fail))
               (reset (stp-maybe-call do-reset)))
-          (when (and failed-operations (or (eq reset t) (memq :error reset)))
-            (stp-msg "Resetting due to %s"
-                     (if (cdr failed-operations)
-                         "errors"
-                       "an error"))
-            (stp-git-reset last-hash :mode 'hard)))
-        (when (stp-maybe-call do-push)
-          (stp-git-push))
-        (when (stp-maybe-call do-lock)
-          (stp-update-lock-file))
+          (if (and failed-operations (or (eq reset t) (memq :error reset)))
+              (progn
+                (stp-msg "Resetting due to %s"
+                         (if (cdr failed-operations)
+                             "errors"
+                           "an error"))
+                (stp-git-reset last-hash :mode 'hard))
+            (when (stp-maybe-call do-push)
+              (stp-git-push))
+            (when (stp-maybe-call do-lock)
+              (stp-update-lock-file))))
         (stp-report-operations controller)))))
 
 (defun stp-execute-operations (operations options &rest args)
