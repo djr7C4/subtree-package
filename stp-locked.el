@@ -61,8 +61,11 @@
                   (display-warning '(stp locked) (format "The locked version of %s could not be restored: \"%s\" failed with exit code %d: %s" stp-source-directory cmd exit-code output))
                   (throw 'ret nil))
                 (unless quiet
-                  ;; `stp-msg' might not be available.
-                  (stp-msg "Checked out the locked revision %s of %s" rev-string stp-source-directory))))
+                  ;; `stp-msg' won't be available at startup.
+                  (let ((msg (format "Checked out the locked revision %s of %s" rev-string stp-source-directory)))
+                    (if (fboundp 'stp-msg)
+                        (stp-msg "%s" msg)
+                      (message "%s" msg))))))
           (display-warning '(stp locked) (format "%s is missing: unable to restore the locked version of %s" stp-lock-file stp-source-directory)))))))
 
 (provide 'stp-locked)
