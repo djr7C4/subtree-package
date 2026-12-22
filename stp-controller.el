@@ -306,10 +306,8 @@ command should proceed.")
                                 ": use git reset to undo the suspicious commits"))))))))
 
 (defun stp-maybe-audit-changes (pkg-name type last-hash options)
-  (with-slots (do-reset do-audit)
-      options
-      (when (stp-maybe-call do-audit pkg-name options)
-        (stp-audit-changes pkg-name type last-hash options))))
+  (when (stp-maybe-call (oref options do-audit) pkg-name options)
+    (stp-audit-changes pkg-name type last-hash options)))
 
 (defun stp-upgrade-handle-merge-conflicts ()
   (let ((first t))
