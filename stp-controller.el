@@ -1208,8 +1208,16 @@ package and were installed as dependencies."))
                 (elpa (stp-elpa-install controller pkg-name .remote .version options))
                 (archive (stp-archive-install controller pkg-name .remote options))
                 (url (stp-url-install controller pkg-name .remote .version options)))
-              (stp-maybe-audit-changes pkg-name 'install last-hash options)
               (stp-update-remotes pkg-name .remote .remote .other-remotes)
+              ;; Audit after setting the remote so that `stp-audit-function' can
+              ;; access this information. If the audit fails, nothing is left on
+              ;; disk due to `stp-execute' resetting (when allowed by
+              ;; `stp-auto-reset').
+              (stp-maybe-audit-changes pkg-name 'install last-hash options)
+              ;; Requirements are intentionally updated after the audit.
+              ;; Otherwise, an error there could hide malicious code which would
+              ;; be left on disk unless `stp-auto-reset' is set to reset on
+              ;; errors.
               (stp-update-requirements pkg-name)
               (when (or dependency .dependency)
                 (stp-set-attribute pkg-name 'dependency t))
@@ -1291,10 +1299,9 @@ package and were installed as dependencies."))
                                ;; `stp-archive-upgrade' or `stp-url-upgrade' if
                                ;; it was successful.
                                (string= .version new-version))
-                    (unless trees-equal
-                      (stp-maybe-audit-changes pkg-name 'upgrade last-hash options))
                     (stp-update-remotes pkg-name chosen-remote .remote .other-remotes)
                     (unless trees-equal
+                      (stp-maybe-audit-changes pkg-name 'upgrade last-hash options)
                       (stp-update-requirements pkg-name))
                     (stp-write-info)
                     ;; Don't commit, push or perform push actions until the user
