@@ -38,7 +38,7 @@ can also be a function as for `stp-auto-commit'.")
 
 The value can also be a function as for `stp-auto-commit'.")
 
-(defvar stp-auto-reset '(:audit)
+(defvar stp-auto-reset t
   "A list that indicates when git reset should be used.
 
 If it contains :audit, reset when an audit fails. If it contains
