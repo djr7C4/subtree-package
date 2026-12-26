@@ -514,12 +514,8 @@ non-nil if there were no errors."
                                                  (with-current-buffer output-buffer
                                                    (insert (apply #'format args)))))
                                   (stp-before-build-command "Byte compiling files" output-buffer)
-                                  ;; Packages have to be compiled and loaded
-                                  ;; twice to ensure that macros will work.
                                   (byte-recompile-directory pkg-path 0)
-                                  (stp-reload-once pkg-name)
-                                  (byte-recompile-directory pkg-path 0)
-                                  (stp-reload-once pkg-name))
+                                  (stp-reload pkg-name))
                                 t)
                             (error (stp-msg "Byte-compiling %s failed" pkg-path)
                                    nil)))))))
@@ -528,17 +524,6 @@ non-nil if there were no errors."
               (stp-msg "Successfully built %s" pkg-name)
             (stp-msg "Build failed for %s" pkg-name))
           success)))))
-
-(cl-defun stp-reload (pkg-name &key quiet)
-  "Reload the package PKG-NAME.
-
-When QUIET is non-nil, suppress messages."
-  (interactive (list (stp-list-read-name "Package name: ")))
-  ;; Reload the package twice so that macros are handled properly.
-  (stp-reload-once pkg-name)
-  (stp-reload-once pkg-name)
-  (unless quiet
-    (stp-msg "Reloaded %s" pkg-name)))
 
 (defvar stp-build-info-blacklist nil
   "Blacklist of packages for `stp-build-info'.")

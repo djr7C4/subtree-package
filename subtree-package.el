@@ -842,6 +842,13 @@ package and updating the load path."
     (when (memq action '(created changed))
       (stp-checkout-locked-revision nil stp-lock-file-watcher-ask))))
 
+(cl-defun stp-reload-command (pkg-name)
+  "Reload the package PKG-NAME.
+
+When QUIET is non-nil, suppress messages."
+  (interactive (list (stp-list-read-name "Package name: ")))
+  (stp-reload pkg-name))
+
 (defvar stp-allow-naive-byte-compile nil
   "If non-nil, do not naively byte compile packages.
 
@@ -1396,7 +1403,7 @@ argument."
               "f" #'stp-fork-command
               "F" #'stp-headers-recompute-features
               "g" #'stp-list-refresh
-              "G" #'stp-reload
+              "G" #'stp-reload-command
               "i" #'stp-install-command
               "I" #'stp-update-all-info-directories
               "l" #'stp-latest-magit-log

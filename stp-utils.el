@@ -26,6 +26,7 @@
 (require 'rem)
 (require 's)
 (require 'seq)
+(require 'stp-bootstrap)
 (require 'stp-locked)
 
 (defvar stp-memoized-functions nil)
@@ -995,8 +996,10 @@ extension added if necessary."
 (defvar stp-load-path-blacklist '(".*/tests?\\(/.*\\)?")
   "A list of regular expressions that match paths to avoid loading.")
 
-(cl-defun stp-reload-once (pkg-name)
-  "Reload all files for PKG-NAME that would be put in the load path."
+(cl-defun stp-reload (pkg-name &key quiet)
+  "Reload the package PKG-NAME.
+
+When QUIET is non-nil, suppress messages."
   (let* ((pkg-path (stp-canonical-path pkg-name))
          ;; The point of only loading what would be put in the load path is to
          ;; avoid loading extra files such as tests. This is an issue when a
@@ -1007,9 +1010,11 @@ extension added if necessary."
                                (rem-elisp-files-to-load path
                                                         :blacklist (append rem-load-blacklist stp-load-path-blacklist)
                                                         :compressed t)))
+                     rem-elisp-sort-dependencies
                      (mapcar #'f-no-ext))))
-    (cl-dolist (f files)
-      (load f))))
+    (mapc #'load files)
+    (unless quiet
+      (stp-msg "Reloaded %s" pkg-name))))
 
 (defun stp-library-exists-p (name)
   "Check if NAME exists in the load path.
